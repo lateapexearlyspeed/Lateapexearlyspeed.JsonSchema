@@ -41,7 +41,7 @@ internal class CollectionSchemaGenerationCandidate : ISchemaGenerationCandidate
         JsonSchema elementSchema = JsonSchemaGenerator.GenerateSchema(elementType, Enumerable.Empty<ValidationKeywordBase>(), options);
 
         JsonSchema itemsSchema;
-        if (elementSchema is JsonSchemaResource elementSchemaResource)
+        if (elementSchema is BodyJsonSchemaResource elementSchemaResource)
         {
             options.SchemaDefinitions.AddSchemaDefinition(elementType.Type, elementSchemaResource);
 

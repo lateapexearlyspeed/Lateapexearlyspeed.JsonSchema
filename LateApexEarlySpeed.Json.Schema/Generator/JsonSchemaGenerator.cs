@@ -86,7 +86,7 @@ public static class JsonSchemaGenerator
 
     internal static BodyJsonSchema GenerateSchema(IType type, IEnumerable<ValidationKeywordBase> keywordsFromProperty, JsonSchemaGeneratorOptions options)
     {
-        JsonSchemaResource? schemaDefinition = options.SchemaDefinitions.GetSchemaDefinition(type.Type);
+        BodyJsonSchemaResource? schemaDefinition = options.SchemaDefinitions.GetSchemaDefinition(type.Type);
 
         if (schemaDefinition is not null)
         {

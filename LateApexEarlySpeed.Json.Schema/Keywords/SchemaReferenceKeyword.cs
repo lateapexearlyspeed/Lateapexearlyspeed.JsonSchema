@@ -7,6 +7,7 @@ using LateApexEarlySpeed.Json.Schema.Keywords.JsonConverters;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
+using LateApexEarlySpeed.Json.Schema.JSchema.interfaces;
 
 namespace LateApexEarlySpeed.Json.Schema.Keywords;
 
@@ -30,7 +31,7 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
         set => FullUriRef = new Uri(value, _rawRefValue);
     }
 
-    public bool TryGetReferencedSchema(JsonSchemaOptions options, [NotNullWhen(true)] out JsonSchema? referencedSchema, [NotNullWhen(true)] out JsonSchemaResource? referencedSchemaResource)
+    public bool TryGetReferencedSchema(JsonSchemaOptions options, [NotNullWhen(true)] out IJsonSchema? referencedSchema, [NotNullWhen(true)] out IJsonSchemaResource? referencedSchemaResource)
     {
         referencedSchemaResource = GetReferencedSchemaResource(options);
 
@@ -67,7 +68,7 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
         return referencedSchema is not null;
     }
 
-    public JsonSchemaResource? GetReferencedSchemaResource(JsonSchemaOptions options)
+    public IJsonSchemaResource? GetReferencedSchemaResource(JsonSchemaOptions options)
     {
         JsonValidator? jsonValidator = options.JsonValidator;
         
@@ -75,7 +76,7 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
         Debug.Assert(FullUriRef is not null);
 
         Uri baseUri = GetBaseUri(FullUriRef);
-        JsonSchemaResource? schemaResource = jsonValidator.GlobalSchemaResourceRegistry.GetSchemaResource(baseUri);
+        IJsonSchemaResource? schemaResource = jsonValidator.GlobalSchemaResourceRegistry.GetSchemaResource(baseUri);
 
         if (schemaResource is not null || jsonValidator.ExternalSchemaDocumentPopulator is null)
         {
@@ -108,11 +109,11 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
         return new Uri(baseUri);
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         Debug.Assert(FullUriRef is not null);
 
-        if (!TryGetReferencedSchema(options, out JsonSchema? referencedSchema, out JsonSchemaResource? referencedSchemaResource))
+        if (!TryGetReferencedSchema(options, out IJsonSchema? referencedSchema, out IJsonSchemaResource? referencedSchemaResource))
         {
             throw new InvalidOperationException($"Cannot find schema for {Keyword}: {FullUriRef}");
         }
@@ -125,7 +126,7 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
         options.ValidationPathStack.PushSchemaResource(referencedSchemaResource);
         options.ValidationPathStack.PushReferencedSchema(referencedSchemaResource, FullUriRef);
 
-        ValidationResult validationResult = referencedSchema.ValidateCore(instance, options);
+        ValidationResult validationResult = referencedSchema.ValidateCoreInternal(instance, options);
 
         options.ValidationPathStack.PopReferencedSchema();
         options.ValidationPathStack.PopSchemaResource();
@@ -148,7 +149,7 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
     {
         Debug.Assert(FullUriRef is not null);
 
-        if (!TryGetReferencedSchema(options, out JsonSchema? referencedSchema, out JsonSchemaResource? referencedSchemaResource))
+        if (!TryGetReferencedSchema(options, out IJsonSchema? referencedSchema, out IJsonSchemaResource? referencedSchemaResource))
         {
             throw new InvalidOperationException($"Cannot find schema for {Keyword}: {FullUriRef}");
         }
@@ -164,7 +165,7 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
         IReadOnlyCollection<TValue> result;
         if (referencedSchema is TEvaluator evaluator)
         {
-            if (referencedSchema is JsonSchemaResource jsonSchemaResource)
+            if (referencedSchema is BodyJsonSchemaResource jsonSchemaResource)
             {
                 if (typeof(TValue) == typeof(string))
                 {
@@ -179,7 +180,7 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
             }
             else
             {
-                result = evaluator.GetEvaluatedInfos(instance, options);    
+                result = evaluator.GetEvaluatedInfos(instance, options);
             }
         }
         else

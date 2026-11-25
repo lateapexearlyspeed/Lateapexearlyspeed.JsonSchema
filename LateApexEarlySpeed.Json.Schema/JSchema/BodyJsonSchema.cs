@@ -200,7 +200,7 @@ internal class BodyJsonSchema : JsonSchema, IJsonSchemaResourceNodesCleanable, I
         return result;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         Unsafe.SkipInit(out bool origPropState);
         Unsafe.SkipInit(out bool origItemState);

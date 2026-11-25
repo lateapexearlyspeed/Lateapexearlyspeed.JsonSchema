@@ -157,7 +157,7 @@ internal class UnevaluatedItemsKeyword : ValidationKeywordBase, ISchemaContainer
         yield return Schema;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         throw new NotImplementedException($"Override {nameof(Validate)} method already");
     }

@@ -18,7 +18,7 @@ internal class EnumKeyword : ValidationKeywordBase
         _enumList = enumList.ToArray();
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         foreach (JsonInstanceElement element in _enumList)
         {

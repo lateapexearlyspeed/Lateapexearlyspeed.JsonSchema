@@ -54,7 +54,7 @@ internal class CustomObjectSchemaGenerator : ISchemaGenerator
             ValidationKeywordBase[] keywordsOfMember = GenerateKeywordsFromMemberInfo(memberInfo);
             JsonSchema propertySchema = JsonSchemaGenerator.GenerateSchema(memberType, keywordsOfMember, options);
 
-            if (propertySchema is JsonSchemaResource propertySchemaResource)
+            if (propertySchema is BodyJsonSchemaResource propertySchemaResource)
             {
                 options.SchemaDefinitions.AddSchemaDefinition(memberType.Type, propertySchemaResource);
 

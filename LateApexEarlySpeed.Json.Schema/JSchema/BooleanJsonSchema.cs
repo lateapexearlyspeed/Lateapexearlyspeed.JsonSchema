@@ -17,7 +17,7 @@ internal class BooleanJsonSchema : JsonSchema
 
     public static BooleanJsonSchema False => new(false);
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         return AlwaysValid 
             ? ValidationResult.ValidResult 

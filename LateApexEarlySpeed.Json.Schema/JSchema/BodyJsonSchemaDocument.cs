@@ -8,7 +8,7 @@ using System.Diagnostics;
 
 namespace LateApexEarlySpeed.Json.Schema.JSchema;
 
-internal sealed class BodyJsonSchemaDocument : JsonSchemaResource, IJsonSchemaDocument
+internal sealed class BodyJsonSchemaDocument : BodyJsonSchemaResource, IJsonSchemaDocument
 {
     public static Uri DefaultDocumentBaseUri { get; } = new("http://lateapexearlyspeed");
 
@@ -56,7 +56,7 @@ internal sealed class BodyJsonSchemaDocument : JsonSchemaResource, IJsonSchemaDo
         {
             schema.ParentResourceBaseUri = parentResourceBaseUri;
 
-            if (schema is JsonSchemaResource schemaResource)
+            if (schema is BodyJsonSchemaResource schemaResource)
             {
                 Debug.Assert(schemaResource.BaseUri is not null);
 

@@ -27,7 +27,7 @@ public class FormatKeyword : ValidationKeywordBase, IAnnotationKeyword
         _formatValidator = formatValidator;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (!options.ValidateFormat || _formatValidator is null || instance.ValueKind != JsonValueKind.String)
         {

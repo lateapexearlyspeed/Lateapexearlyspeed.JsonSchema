@@ -642,7 +642,7 @@ internal class JsonSchemaJsonConverter<T> : JsonConverter<T>
                 writer.WriteString(SchemaKeyword.Keyword, schema.SchemaKeyword.Identifier.ToString());
             }
 
-            if (value is JsonSchemaResource schemaResource)
+            if (value is BodyJsonSchemaResource schemaResource)
             {
                 Debug.Assert(value.GetType() == typeof(EmbeddedJsonSchemaResource) || value.GetType() == typeof(BodyJsonSchemaDocument));
 

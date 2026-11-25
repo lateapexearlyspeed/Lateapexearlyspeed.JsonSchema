@@ -37,7 +37,7 @@ internal class DependenciesKeyword : ValidationKeywordBase, ISchemaContainerElem
 
     public IReadOnlyDictionary<string, string[]>? DependenciesProperty => _dependenciesProperty;
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Object)
         {

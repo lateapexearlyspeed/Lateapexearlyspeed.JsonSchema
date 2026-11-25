@@ -138,7 +138,7 @@ public class CustomKeywordTests
 [JsonConverter(typeof(TwoIsValidKeywordJsonConverter))]
 public class TwoIsValidKeyword : ValidationKeywordBase
 {
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Number || !instance.TryGetInt64(out long value))
         {
@@ -169,7 +169,7 @@ public class TwoIsValidKeywordJsonConverter : JsonConverter<TwoIsValidKeyword>
 [JsonConverter(typeof(TwoIsInvalidKeywordJsonConverter))]
 public class TwoIsInvalidKeyword : ValidationKeywordBase
 {
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Number || !instance.TryGetInt64(out long value))
         {
@@ -200,7 +200,7 @@ public class TwoIsInvalidKeywordJsonConverter : JsonConverter<TwoIsInvalidKeywor
 [JsonConverter(typeof(OneIsValidKeywordJsonConverter))]
 public class OneIsValidKeyword : ValidationKeywordBase
 {
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Number || !instance.TryGetInt64(out long value))
         {

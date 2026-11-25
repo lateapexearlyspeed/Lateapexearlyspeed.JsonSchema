@@ -12,15 +12,7 @@ internal static class JsonSchemaDocument
 
         IJsonSchemaDocument doc = JsonSerializer.Deserialize<IJsonSchemaDocument>(schema, jsonSerializerOptions)!;
 
-        if (doc is BodyJsonSchemaDocument bodyDoc)
-        {
-            if (options.IgnoreResourceIdInUnknownKeyword)
-            {
-                bodyDoc.RemoveIdFromAllInvalidKeywordPropertiesRecursively();
-            }
-
-            UpdateDocWithGlobalResourceRegistry(bodyDoc, globalSchemaResourceRegistry, retrievalUri);
-        }
+        UpdateDocWithGlobalResourceRegistry(doc, globalSchemaResourceRegistry, retrievalUri, options);
 
         return doc;
     }
@@ -31,15 +23,7 @@ internal static class JsonSchemaDocument
 
         IJsonSchemaDocument doc = JsonSerializer.Deserialize<IJsonSchemaDocument>(utf8Schema, jsonSerializerOptions)!;
 
-        if (doc is BodyJsonSchemaDocument bodyDoc)
-        {
-            if (options.IgnoreResourceIdInUnknownKeyword)
-            {
-                bodyDoc.RemoveIdFromAllInvalidKeywordPropertiesRecursively();
-            }
-
-            UpdateDocWithGlobalResourceRegistry(bodyDoc, globalSchemaResourceRegistry, retrievalUri);
-        }
+        UpdateDocWithGlobalResourceRegistry(doc, globalSchemaResourceRegistry, retrievalUri, options);
 
         return doc;
     }
@@ -50,21 +34,36 @@ internal static class JsonSchemaDocument
 
         IJsonSchemaDocument doc = schema.Deserialize<IJsonSchemaDocument>(jsonSerializerOptions)!;
 
-        if (doc is BodyJsonSchemaDocument bodyDoc)
-        {
-            if (options.IgnoreResourceIdInUnknownKeyword)
-            {
-                bodyDoc.RemoveIdFromAllInvalidKeywordPropertiesRecursively();
-            }
-
-            UpdateDocWithGlobalResourceRegistry(bodyDoc, globalSchemaResourceRegistry, retrievalUri);
-        }
+        UpdateDocWithGlobalResourceRegistry(doc, globalSchemaResourceRegistry, retrievalUri, options);
 
         return doc;
     }
 
-    public static void UpdateDocWithGlobalResourceRegistry(BodyJsonSchemaDocument schemaDoc, SchemaResourceRegistry globalSchemaResourceRegistry, Uri? retrievalUri)
+    private static void UpdateDocWithGlobalResourceRegistry(IJsonSchemaDocument doc, SchemaResourceRegistry globalSchemaResourceRegistry, Uri? retrievalUri, JsonValidatorOptions options)
     {
+        if (doc is BodyJsonSchemaDocument bodyDoc)
+        {
+            UpdateBodyDocWithGlobalResourceRegistry(bodyDoc, globalSchemaResourceRegistry, retrievalUri, options);
+        }
+        else
+        {
+            BooleanJsonSchemaDocument booleanDoc = (BooleanJsonSchemaDocument)doc;
+
+            if (retrievalUri is not null)
+            {
+                booleanDoc.BaseUri = retrievalUri;
+                globalSchemaResourceRegistry.AddSchemaResource(retrievalUri, booleanDoc);
+            }
+        }
+    }
+
+    public static void UpdateBodyDocWithGlobalResourceRegistry(BodyJsonSchemaDocument schemaDoc, SchemaResourceRegistry globalSchemaResourceRegistry, Uri? retrievalUri, JsonValidatorOptions options)
+    {
+        if (options.IgnoreResourceIdInUnknownKeyword)
+        {
+            schemaDoc.RemoveIdFromAllInvalidKeywordPropertiesRecursively();
+        }
+
         schemaDoc.MakeAllIdentifierAndReferenceBeFullUri(retrievalUri ?? BodyJsonSchemaDocument.DefaultDocumentBaseUri);
 
         if (retrievalUri is not null && retrievalUri != schemaDoc.BaseUri)

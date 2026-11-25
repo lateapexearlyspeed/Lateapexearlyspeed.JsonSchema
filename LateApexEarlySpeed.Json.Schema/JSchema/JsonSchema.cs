@@ -6,7 +6,7 @@ using LateApexEarlySpeed.Json.Schema.JSchema.JsonConverters;
 namespace LateApexEarlySpeed.Json.Schema.JSchema;
 
 [JsonConverter(typeof(JsonSchemaJsonConverter<JsonSchema>))]
-public abstract class JsonSchema : NamedValidationNode, ISchemaContainerElement
+public abstract class JsonSchema : NamedValidationNode, IJsonSchema
 {
     public bool IsSchemaType => true;
 
@@ -18,4 +18,8 @@ public abstract class JsonSchema : NamedValidationNode, ISchemaContainerElement
     public abstract ISchemaContainerElement? GetSubElement(string name);
 
     public abstract IEnumerable<ISchemaContainerElement> EnumerateElements();
+}
+
+internal interface IJsonSchema : INamedValidationNode, IValidationNode, ISchemaContainerElement
+{
 }

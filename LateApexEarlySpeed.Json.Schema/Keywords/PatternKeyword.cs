@@ -17,7 +17,7 @@ internal class PatternKeyword : ValidationKeywordBase
 
     public string Pattern { get; }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.String)
         {

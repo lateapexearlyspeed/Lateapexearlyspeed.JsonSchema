@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace LateApexEarlySpeed.Json.Schema.Common;
 
-public abstract class NamedValidationNode : IValidationNode
+public abstract class NamedValidationNode : INamedValidationNode, IValidationNode
 {
     [DisallowNull]
     public virtual string? Name { get; set; }
@@ -26,5 +26,14 @@ public abstract class NamedValidationNode : IValidationNode
         return validationResult;
     }
 
-    protected internal abstract ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options);
+    ValidationResult INamedValidationNode.ValidateCoreInternal(JsonInstanceElement instance, JsonSchemaOptions options) => ValidateCore(instance, options);
+
+    protected abstract ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options);
+}
+
+internal interface INamedValidationNode
+{
+    [DisallowNull]
+    string? Name { get; set; }
+    ValidationResult ValidateCoreInternal(JsonInstanceElement instance, JsonSchemaOptions options);
 }

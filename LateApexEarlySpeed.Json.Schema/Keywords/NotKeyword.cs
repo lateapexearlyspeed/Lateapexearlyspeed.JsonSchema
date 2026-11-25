@@ -22,7 +22,7 @@ internal class NotKeyword : ValidationKeywordBase, ISchemaContainerElement, ISin
         init => _schema = value;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         ValidationResult validationResult = Schema.Validate(instance, options);
 

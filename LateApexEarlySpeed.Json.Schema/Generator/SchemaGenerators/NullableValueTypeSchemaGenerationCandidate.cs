@@ -22,7 +22,7 @@ internal class NullableValueTypeSchemaGenerationCandidate : ISchemaGenerationCan
 
         var nullTypeSchema = new BodyJsonSchema(new ValidationKeywordBase[] { new TypeKeyword(InstanceType.Null) });
 
-        if (underlyingSchema is JsonSchemaResource schemaResource)
+        if (underlyingSchema is BodyJsonSchemaResource schemaResource)
         {
             options.SchemaDefinitions.AddSchemaDefinition(underlyingType.Type, schemaResource);
             underlyingSchema = SchemaGenerationHelper.GenerateSchemaReference(underlyingType.Type, keywordsFromProperty, options.MainDocumentBaseUri!);

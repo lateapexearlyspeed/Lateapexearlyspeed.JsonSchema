@@ -5,6 +5,7 @@ using LateApexEarlySpeed.Json.Schema.JSchema;
 using LateApexEarlySpeed.Json.Schema.Keywords.interfaces;
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using LateApexEarlySpeed.Json.Schema.JSchema.interfaces;
 using LateApexEarlySpeed.Json.Schema.Keywords.JsonConverters;
 
 namespace LateApexEarlySpeed.Json.Schema.Keywords;
@@ -24,9 +25,9 @@ internal class SchemaRecursiveReferenceKeyword : ValidationKeywordBase, IReferen
         set => _staticSchemaReferenceKeyword.ParentResourceBaseUri = value;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
-        JsonSchemaResource referencedSchemaResource = GetReferencedSchemaResource(options);
+        IJsonSchemaResource referencedSchemaResource = GetReferencedSchemaResource(options);
 
         if (!options.SchemaRecursionRecorder.TryPushRecord(referencedSchemaResource, instance.Location))
         {
@@ -38,7 +39,7 @@ internal class SchemaRecursiveReferenceKeyword : ValidationKeywordBase, IReferen
         Debug.Assert(referencedSchemaResource.BaseUri is not null);
         options.ValidationPathStack.PushReferencedSchema(referencedSchemaResource, referencedSchemaResource.BaseUri);
 
-        ValidationResult validationResult = referencedSchemaResource.ValidateCore(instance, options);
+        ValidationResult validationResult = referencedSchemaResource.ValidateCoreInternal(instance, options);
 
         options.ValidationPathStack.PopReferencedSchema();
         options.ValidationPathStack.PopSchemaResource();
@@ -47,9 +48,9 @@ internal class SchemaRecursiveReferenceKeyword : ValidationKeywordBase, IReferen
         return validationResult;
     }
 
-    private JsonSchemaResource GetReferencedSchemaResource(JsonSchemaOptions options)
+    private IJsonSchemaResource GetReferencedSchemaResource(JsonSchemaOptions options)
     {
-        JsonSchemaResource? staticReferencedSchemaResource = _staticSchemaReferenceKeyword.GetReferencedSchemaResource(options);
+        IJsonSchemaResource? staticReferencedSchemaResource = _staticSchemaReferenceKeyword.GetReferencedSchemaResource(options);
         
         Debug.Assert(staticReferencedSchemaResource is not null);
 
@@ -77,28 +78,35 @@ internal class SchemaRecursiveReferenceKeyword : ValidationKeywordBase, IReferen
 
     private IReadOnlyCollection<TValue> GetEvaluatedInfoInternal<TValue>(JsonInstanceElement instance, JsonSchemaOptions options)
     {
-        JsonSchemaResource referencedSchemaResource = GetReferencedSchemaResource(options);
+        IJsonSchemaResource referencedSchemaResource = GetReferencedSchemaResource(options);
 
-        if (!options.SchemaRecursionRecorder.TryPushRecord(referencedSchemaResource, instance.Location))
+        if (referencedSchemaResource is not BodyJsonSchemaResource bodySchemaResource)
+        {
+            Debug.Assert(referencedSchemaResource is BooleanJsonSchemaDocument);
+            Debug.Assert(referencedSchemaResource is not IInfoEvaluator<TValue>);
+            return Array.Empty<TValue>();
+        }
+
+        if (!options.SchemaRecursionRecorder.TryPushRecord(bodySchemaResource, instance.Location))
         {
             throw new InvalidOperationException($"Infinite recursion loop detected. Instance path: {instance.Location}");
         }
 
-        options.ValidationPathStack.PushSchemaResource(referencedSchemaResource);
+        options.ValidationPathStack.PushSchemaResource(bodySchemaResource);
 
-        Debug.Assert(referencedSchemaResource.BaseUri is not null);
-        options.ValidationPathStack.PushReferencedSchema(referencedSchemaResource, referencedSchemaResource.BaseUri);
+        Debug.Assert(bodySchemaResource.BaseUri is not null);
+        options.ValidationPathStack.PushReferencedSchema(bodySchemaResource, bodySchemaResource.BaseUri);
 
         IReadOnlyCollection<TValue> result;
 
         if (typeof(TValue) == typeof(string))
         {
-            result = (IReadOnlyCollection<TValue>)referencedSchemaResource.GetEvaluatedPropertiesInternal(instance, options);
+            result = (IReadOnlyCollection<TValue>)bodySchemaResource.GetEvaluatedPropertiesInternal(instance, options);
         }
         else
         {
             Debug.Assert(typeof(TValue) == typeof(int));
-            result = (IReadOnlyCollection<TValue>)referencedSchemaResource.GetEvaluatedItemsInternal(instance, options);
+            result = (IReadOnlyCollection<TValue>)bodySchemaResource.GetEvaluatedItemsInternal(instance, options);
         }
 
         options.ValidationPathStack.PopReferencedSchema();

@@ -35,7 +35,7 @@ internal class OneOfKeyword : ValidationKeywordBase, ISubSchemaCollection, ISche
         return result;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         var validator = new Validator(this, instance, options);
         return ValidationResultsComposer.Compose(ref validator, options.OutputFormat);
