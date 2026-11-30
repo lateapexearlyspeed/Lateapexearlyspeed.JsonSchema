@@ -118,8 +118,14 @@ jobs:
         path: LateApexEarlySpeed.Json.Schema/bin/Release/NugetPackage/
         if-no-files-found: error
 
+    - name: NuGet login (OIDC -> temp API key)
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
     - name: Publish Nuget pack (corelib)
-      run: dotnet nuget push LateApexEarlySpeed.Json.Schema/bin/Release/NugetPackage/ --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
+      run: dotnet nuget push LateApexEarlySpeed.Json.Schema/bin/Release/NugetPackage/ --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
 
   publish-nuget-pack-xunit-v2:    
     
@@ -152,8 +158,14 @@ jobs:
         path: LateApexEarlySpeed.Xunit.Assertion.Json/bin/Release/NugetPackage/
         if-no-files-found: error
         
+    - name: NuGet login (OIDC -> temp API key)
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
     - name: Publish Nuget pack
-      run: dotnet nuget push LateApexEarlySpeed.Xunit.Assertion.Json/bin/Release/NugetPackage/ --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
+      run: dotnet nuget push LateApexEarlySpeed.Xunit.Assertion.Json/bin/Release/NugetPackage/ --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
 
   publish-nuget-pack-xunit-v3:    
     
@@ -186,8 +198,14 @@ jobs:
         path: LateApexEarlySpeed.Xunit.V3.Assertion.Json/bin/Release/NugetPackage/
         if-no-files-found: error
         
+    - name: NuGet login (OIDC -> temp API key)
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
     - name: Publish Nuget pack
-      run: dotnet nuget push LateApexEarlySpeed.Xunit.V3.Assertion.Json/bin/Release/NugetPackage/ --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
+      run: dotnet nuget push LateApexEarlySpeed.Xunit.V3.Assertion.Json/bin/Release/NugetPackage/ --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
 
   publish-nuget-pack-nullability:    
     
@@ -222,8 +240,14 @@ jobs:
         path: LateApexEarlySpeed.Nullability.Generic/bin/Release/NugetPackage/
         if-no-files-found: error
 
+    - name: NuGet login (OIDC -> temp API key)
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
     - name: Publish Nuget pack (nullability lib)
-      run: dotnet nuget push LateApexEarlySpeed.Nullability.Generic/bin/Release/NugetPackage/ --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
+      run: dotnet nuget push LateApexEarlySpeed.Nullability.Generic/bin/Release/NugetPackage/ --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
 
   publish-nuget-pack-jsonquery:    
     
@@ -258,5 +282,11 @@ jobs:
         path: JsonQuery.Net/bin/Release/NugetPackage/
         if-no-files-found: error
 
+    - name: NuGet login (OIDC -> temp API key)
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
     - name: Publish Nuget pack (jsonquery lib)
-      run: dotnet nuget push JsonQuery.Net/bin/Release/NugetPackage/ --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
+      run: dotnet nuget push JsonQuery.Net/bin/Release/NugetPackage/ --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --no-symbols
