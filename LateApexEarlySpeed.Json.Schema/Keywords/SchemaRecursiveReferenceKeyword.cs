@@ -39,7 +39,7 @@ internal class SchemaRecursiveReferenceKeyword : ValidationKeywordBase, IReferen
         Debug.Assert(referencedSchemaResource.BaseUri is not null);
         options.ValidationPathStack.PushReferencedSchema(referencedSchemaResource, referencedSchemaResource.BaseUri);
 
-        ValidationResult validationResult = referencedSchemaResource.ValidateCoreInternal(instance, options);
+        ValidationResult validationResult = referencedSchemaResource.ValidateCore(instance, options);
 
         options.ValidationPathStack.PopReferencedSchema();
         options.ValidationPathStack.PopSchemaResource();

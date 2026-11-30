@@ -26,7 +26,7 @@ public abstract class NamedValidationNode : INamedValidationNode, IValidationNod
         return validationResult;
     }
 
-    ValidationResult INamedValidationNode.ValidateCoreInternal(JsonInstanceElement instance, JsonSchemaOptions options) => ValidateCore(instance, options);
+    ValidationResult INamedValidationNode.ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options) => ValidateCore(instance, options);
 
     protected abstract ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options);
 }
@@ -35,5 +35,5 @@ internal interface INamedValidationNode
 {
     [DisallowNull]
     string? Name { get; set; }
-    ValidationResult ValidateCoreInternal(JsonInstanceElement instance, JsonSchemaOptions options);
+    ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options);
 }

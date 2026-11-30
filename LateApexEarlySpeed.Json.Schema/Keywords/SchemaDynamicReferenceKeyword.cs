@@ -58,7 +58,7 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
         options.ValidationPathStack.PushSchemaResource(referencedSchemaResource);
         options.ValidationPathStack.PushReferencedSchema(referencedSchemaResource, subSchemaFullUriRef);
 
-        ValidationResult validationResult = referencedSubSchema.ValidateCoreInternal(instance, options);
+        ValidationResult validationResult = referencedSubSchema.ValidateCore(instance, options);
 
         options.ValidationPathStack.PopReferencedSchema();
         options.ValidationPathStack.PopSchemaResource();

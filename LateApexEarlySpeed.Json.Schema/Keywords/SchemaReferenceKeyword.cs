@@ -126,7 +126,7 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
         options.ValidationPathStack.PushSchemaResource(referencedSchemaResource);
         options.ValidationPathStack.PushReferencedSchema(referencedSchemaResource, FullUriRef);
 
-        ValidationResult validationResult = referencedSchema.ValidateCoreInternal(instance, options);
+        ValidationResult validationResult = referencedSchema.ValidateCore(instance, options);
 
         options.ValidationPathStack.PopReferencedSchema();
         options.ValidationPathStack.PopSchemaResource();
