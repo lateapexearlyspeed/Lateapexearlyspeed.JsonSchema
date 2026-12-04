@@ -10,8 +10,6 @@ namespace LateApexEarlySpeed.Json.Schema.JSchema;
 
 internal sealed class BodyJsonSchemaDocument : BodyJsonSchemaResource, IJsonSchemaDocument
 {
-    public static Uri DefaultDocumentBaseUri { get; } = new("http://lateapexearlyspeed");
-
     private readonly Uri? _id;
 
     /// <summary>

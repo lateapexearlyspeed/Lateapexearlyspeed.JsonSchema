@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Diagnostics;
+using System.Text.Json;
 using LateApexEarlySpeed.Json.Schema.Common;
 using LateApexEarlySpeed.Json.Schema.JSchema.interfaces;
 
@@ -6,13 +7,15 @@ namespace LateApexEarlySpeed.Json.Schema.JSchema;
 
 internal static class JsonSchemaDocument
 {
+    public static Uri DefaultBaseUri { get; } = new("http://lateapexearlyspeed");
+
     public static IJsonSchemaDocument CreateDocAndUpdateGlobalResourceRegistry(ReadOnlySpan<char> schema, SchemaResourceRegistry globalSchemaResourceRegistry, JsonValidatorOptions options, Uri? retrievalUri)
     {
         JsonSerializerOptions jsonSerializerOptions = new JsonSchemaDeserializerContext(options, options.DefaultDialect).ToJsonSerializerOptions();
 
         IJsonSchemaDocument doc = JsonSerializer.Deserialize<IJsonSchemaDocument>(schema, jsonSerializerOptions)!;
 
-        UpdateDocWithGlobalResourceRegistry(doc, globalSchemaResourceRegistry, retrievalUri, options);
+        UpdateDocWithGlobalResourceRegistry(ref doc, globalSchemaResourceRegistry, retrievalUri, options);
 
         return doc;
     }
@@ -23,7 +26,7 @@ internal static class JsonSchemaDocument
 
         IJsonSchemaDocument doc = JsonSerializer.Deserialize<IJsonSchemaDocument>(utf8Schema, jsonSerializerOptions)!;
 
-        UpdateDocWithGlobalResourceRegistry(doc, globalSchemaResourceRegistry, retrievalUri, options);
+        UpdateDocWithGlobalResourceRegistry(ref doc, globalSchemaResourceRegistry, retrievalUri, options);
 
         return doc;
     }
@@ -34,12 +37,12 @@ internal static class JsonSchemaDocument
 
         IJsonSchemaDocument doc = schema.Deserialize<IJsonSchemaDocument>(jsonSerializerOptions)!;
 
-        UpdateDocWithGlobalResourceRegistry(doc, globalSchemaResourceRegistry, retrievalUri, options);
+        UpdateDocWithGlobalResourceRegistry(ref doc, globalSchemaResourceRegistry, retrievalUri, options);
 
         return doc;
     }
 
-    private static void UpdateDocWithGlobalResourceRegistry(IJsonSchemaDocument doc, SchemaResourceRegistry globalSchemaResourceRegistry, Uri? retrievalUri, JsonValidatorOptions options)
+    private static void UpdateDocWithGlobalResourceRegistry(ref IJsonSchemaDocument doc, SchemaResourceRegistry globalSchemaResourceRegistry, Uri? retrievalUri, JsonValidatorOptions options)
     {
         if (doc is BodyJsonSchemaDocument bodyDoc)
         {
@@ -47,12 +50,15 @@ internal static class JsonSchemaDocument
         }
         else
         {
-            BooleanJsonSchemaDocument booleanDoc = (BooleanJsonSchemaDocument)doc;
+            Debug.Assert(doc is BooleanJsonSchemaDocument);
 
             if (retrievalUri is not null)
             {
-                booleanDoc.BaseUri = retrievalUri;
-                globalSchemaResourceRegistry.AddSchemaResource(retrievalUri, booleanDoc);
+                BooleanJsonSchemaDocument origBooleanDoc = (BooleanJsonSchemaDocument)doc;
+                BooleanJsonSchemaDocument newBooleanDoc = BooleanJsonSchemaDocument.Get(retrievalUri, origBooleanDoc.AlwaysValid);
+                globalSchemaResourceRegistry.AddSchemaResource(retrievalUri, newBooleanDoc);
+                
+                doc = newBooleanDoc;
             }
         }
     }
@@ -64,7 +70,7 @@ internal static class JsonSchemaDocument
             schemaDoc.RemoveIdFromAllInvalidKeywordPropertiesRecursively();
         }
 
-        schemaDoc.MakeAllIdentifierAndReferenceBeFullUri(retrievalUri ?? BodyJsonSchemaDocument.DefaultDocumentBaseUri);
+        schemaDoc.MakeAllIdentifierAndReferenceBeFullUri(retrievalUri ?? DefaultBaseUri);
 
         if (retrievalUri is not null && retrievalUri != schemaDoc.BaseUri)
         {

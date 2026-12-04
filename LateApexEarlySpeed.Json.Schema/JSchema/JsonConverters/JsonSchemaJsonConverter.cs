@@ -37,12 +37,12 @@ internal class JsonSchemaJsonConverter<T> : JsonConverter<T>
     {
         if (reader.TokenType == JsonTokenType.True)
         {
-            return typeToConvert == typeof(IJsonSchemaDocument) ? (T)BooleanJsonSchemaDocument.True : (T)(object)BooleanJsonSchema.True;
+            return typeToConvert == typeof(IJsonSchemaDocument) ? (T)(object)BooleanJsonSchemaDocument.True : (T)(object)BooleanJsonSchema.True;
         }
 
         if (reader.TokenType == JsonTokenType.False)
         {
-            return typeToConvert == typeof(IJsonSchemaDocument) ? (T)BooleanJsonSchemaDocument.False : (T)(object)BooleanJsonSchema.False;
+            return typeToConvert == typeof(IJsonSchemaDocument) ? (T)(object)BooleanJsonSchemaDocument.False : (T)(object)BooleanJsonSchema.False;
         }
 
         if (reader.TokenType != JsonTokenType.StartObject)

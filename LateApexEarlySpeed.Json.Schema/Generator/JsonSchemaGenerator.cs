@@ -47,7 +47,7 @@ public static class JsonSchemaGenerator
 
     public static JsonValidator GenerateJsonValidator(Type type, JsonSchemaGeneratorOptions? options = null)
     {
-        var mainDocumentBaseUri = new Uri(BodyJsonSchemaDocument.DefaultDocumentBaseUri, "[Main]-" + type.FullName);
+        var mainDocumentBaseUri = new Uri(JsonSchemaDocument.DefaultBaseUri, "[Main]-" + type.FullName);
         options = new JsonSchemaGeneratorOptions(options, mainDocumentBaseUri);
 
         IType abstractType;

@@ -232,7 +232,7 @@ public class JsonSchemaBuilder
     {
         BodyJsonSchema bodyJsonSchema = Build();
 
-        BodyJsonSchemaDocument schemaDocument = bodyJsonSchema.TransformToSchemaDocument(BodyJsonSchemaDocument.DefaultDocumentBaseUri);
+        BodyJsonSchemaDocument schemaDocument = bodyJsonSchema.TransformToSchemaDocument(JsonSchemaDocument.DefaultBaseUri);
 
         return new JsonValidator(schemaDocument);
     }

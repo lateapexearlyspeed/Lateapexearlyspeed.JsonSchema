@@ -1342,7 +1342,7 @@ public class JsonSchemaGeneratorTest
         => GetSchemaResourceBaseUri(typeof(T));
 
     private static Uri GetSchemaResourceBaseUri(Type type)
-        => new(BodyJsonSchemaDocument.DefaultDocumentBaseUri, "[Main]-" + type.FullName);
+        => new(JsonSchemaDocument.DefaultBaseUri, "[Main]-" + type.FullName);
 
     private static string GetInvalidTokenErrorMessage(string actualType, params InstanceType[] expectedTypes) 
         => $"Expected type(s): '{string.Join('|', expectedTypes)}' but actual is '{actualType}'";
