@@ -16,7 +16,7 @@ internal class DateTimeFormatExtensionKeyword : ValidationKeywordBase
         _formats = formats;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.String)
         {

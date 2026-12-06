@@ -18,7 +18,7 @@ internal class StringDictionarySchemaGenerationCandidate : ISchemaGenerationCand
         JsonSchema valueSchema = JsonSchemaGenerator.GenerateSchema(valueType, Enumerable.Empty<ValidationKeywordBase>(), options);
 
         JsonSchema propertySchema;
-        if (valueSchema is JsonSchemaResource valueSchemaResource)
+        if (valueSchema is BodyJsonSchemaResource valueSchemaResource)
         {
             options.SchemaDefinitions.AddSchemaDefinition(valueType.Type, valueSchemaResource);
 

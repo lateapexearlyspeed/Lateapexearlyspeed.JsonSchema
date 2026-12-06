@@ -25,7 +25,7 @@ internal class AdditionalItemsKeyword : ResetUnevaluatedScopeKeywordBase, ISchem
 
     public ItemsWithMultiSchemasKeyword? ItemsWithMultiSchemasKeyword { private get; set; }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (ItemsWithMultiSchemasKeyword is null || instance.ValueKind != JsonValueKind.Array)
         {

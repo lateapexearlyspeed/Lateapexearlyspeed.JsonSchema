@@ -6,6 +6,7 @@ using LateApexEarlySpeed.Json.Schema.Keywords.interfaces;
 using LateApexEarlySpeed.Json.Schema.Keywords.JsonConverters;
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using LateApexEarlySpeed.Json.Schema.JSchema.interfaces;
 
 namespace LateApexEarlySpeed.Json.Schema.Keywords;
 
@@ -35,15 +36,15 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
         }
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
-        (JsonSchema subSchema, Uri subSchemaFullUriRef)? referencedSchemaInfo = GetReferencedSchema(options);
+        (IJsonSchema subSchema, Uri subSchemaFullUriRef)? referencedSchemaInfo = GetReferencedSchema(options);
         if (!referencedSchemaInfo.HasValue)
         {
             throw new InvalidOperationException($"Cannot find schema for {Keyword}: {RawRefValue}");
         }
 
-        JsonSchema referencedSubSchema = referencedSchemaInfo.Value.subSchema;
+        IJsonSchema referencedSubSchema = referencedSchemaInfo.Value.subSchema;
         Uri subSchemaFullUriRef = referencedSchemaInfo.Value.subSchemaFullUriRef;
 
         if (!options.SchemaRecursionRecorder.TryPushRecord(referencedSubSchema, instance.Location))
@@ -51,7 +52,7 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
             throw new InvalidOperationException($"Infinite recursion loop detected. Instance path: {instance.Location}");
         }
 
-        JsonSchemaResource? referencedSchemaResource = GetReferencedSchemaResource(options);
+        IJsonSchemaResource? referencedSchemaResource = GetReferencedSchemaResource(options);
 
         Debug.Assert(referencedSchemaResource is not null);
         options.ValidationPathStack.PushSchemaResource(referencedSchemaResource);
@@ -66,9 +67,9 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
         return validationResult;
     }
 
-    private (JsonSchema subSchema, Uri subSchemaFullUriRef)? GetReferencedSchema(JsonSchemaOptions options)
+    private (IJsonSchema subSchema, Uri subSchemaFullUriRef)? GetReferencedSchema(JsonSchemaOptions options)
     {
-        JsonSchemaResource? staticReferencedSchemaResource = _staticSchemaReferenceKeyword.GetReferencedSchemaResource(options);
+        IJsonSchemaResource? staticReferencedSchemaResource = _staticSchemaReferenceKeyword.GetReferencedSchemaResource(options);
         if (staticReferencedSchemaResource is null)
         {
             return null;
@@ -83,12 +84,12 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
             Debug.Assert(_staticSchemaReferenceKeyword.FullUriRef is not null);
 
             // Fall back to apply static reference way
-            return _staticSchemaReferenceKeyword.TryGetReferencedSchema(options, out JsonSchema? staticReferencedSchema, out _)
+            return _staticSchemaReferenceKeyword.TryGetReferencedSchema(options, out IJsonSchema? staticReferencedSchema, out _)
                 ? (staticReferencedSchema, _staticSchemaReferenceKeyword.FullUriRef)
                 : null;
         }
 
-        foreach (JsonSchemaResource resource in options.ValidationPathStack.SchemaResourceStack.Reverse())
+        foreach (IJsonSchemaResource resource in options.ValidationPathStack.SchemaResourceStack.Reverse())
         {
             BodyJsonSchema? subSchema = resource.FindSubSchemaByDynamicAnchor(dynamicAnchor);
 
@@ -105,9 +106,9 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
         return (innerMostSubSchema, new UriBuilder(staticReferencedSchemaResource.BaseUri) { Fragment = _fullUriRef.Fragment }.Uri);
     }
 
-    private JsonSchemaResource? GetReferencedSchemaResource(JsonSchemaOptions options)
+    private IJsonSchemaResource? GetReferencedSchemaResource(JsonSchemaOptions options)
     {
-        JsonSchemaResource? staticReferencedSchemaResource = _staticSchemaReferenceKeyword.GetReferencedSchemaResource(options);
+        IJsonSchemaResource? staticReferencedSchemaResource = _staticSchemaReferenceKeyword.GetReferencedSchemaResource(options);
         if (staticReferencedSchemaResource is null)
         {
             return null;
@@ -122,7 +123,7 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
             return staticReferencedSchemaResource;
         }
 
-        JsonSchemaResource? schemaResource = options.ValidationPathStack.SchemaResourceStack
+        IJsonSchemaResource? schemaResource = options.ValidationPathStack.SchemaResourceStack
             .LastOrDefault(resource => resource.FindSubSchemaByDynamicAnchor(dynamicAnchor) is not null);
         return schemaResource ?? staticReferencedSchemaResource;
     }
@@ -139,11 +140,11 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
 
     private IReadOnlyCollection<TValue> GetEvaluatedInfoInternal<TEvaluator, TValue>(JsonInstanceElement instance, JsonSchemaOptions options) where TEvaluator : IInfoEvaluator<TValue>
     {
-        (JsonSchema subSchema, Uri subSchemaFullUriRef)? referencedSchemaInfo = GetReferencedSchema(options);
+        (IJsonSchema subSchema, Uri subSchemaFullUriRef)? referencedSchemaInfo = GetReferencedSchema(options);
 
         Debug.Assert(referencedSchemaInfo.HasValue);
 
-        JsonSchema referencedSubSchema = referencedSchemaInfo.Value.subSchema;
+        IJsonSchema referencedSubSchema = referencedSchemaInfo.Value.subSchema;
         Uri subSchemaFullUriRef = referencedSchemaInfo.Value.subSchemaFullUriRef;
 
         if (!options.SchemaRecursionRecorder.TryPushRecord(referencedSubSchema, instance.Location))
@@ -151,7 +152,7 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
             throw new InvalidOperationException($"Infinite recursion loop detected. Instance path: {instance.Location}");
         }
 
-        JsonSchemaResource? referencedSchemaResource = GetReferencedSchemaResource(options);
+        IJsonSchemaResource? referencedSchemaResource = GetReferencedSchemaResource(options);
 
         Debug.Assert(referencedSchemaResource is not null);
         options.ValidationPathStack.PushSchemaResource(referencedSchemaResource);
@@ -160,7 +161,7 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
         IReadOnlyCollection<TValue> result;
         if (referencedSubSchema is TEvaluator evaluator)
         {
-            if (referencedSubSchema is JsonSchemaResource jsonSchemaResource)
+            if (referencedSubSchema is BodyJsonSchemaResource jsonSchemaResource)
             {
                 if (typeof(TValue) == typeof(string))
                 {
@@ -174,6 +175,8 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
             }
             else
             {
+                Debug.Assert(evaluator.GetType() == typeof(BooleanJsonSchema) || evaluator.GetType() == typeof(BodyJsonSchema));
+
                 result = evaluator.GetEvaluatedInfos(instance, options);    
             }
         }

@@ -27,7 +27,7 @@ internal class TypeKeyword : ValidationKeywordBase
         InstanceTypes = instanceTypes;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         Debug.Assert(InstanceTypes.Length != 0);
 

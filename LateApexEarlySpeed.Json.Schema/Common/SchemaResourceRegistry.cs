@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using LateApexEarlySpeed.Json.Schema.JSchema;
+using LateApexEarlySpeed.Json.Schema.JSchema.interfaces;
 
 namespace LateApexEarlySpeed.Json.Schema.Common;
 
@@ -7,14 +8,14 @@ internal class SchemaResourceRegistry
 {
     private object? _lock;
 
-    private readonly List<(Uri baseOrRetrievalUri, JsonSchemaResource schemaResource)> _schemaResources;
+    private readonly List<(Uri baseOrRetrievalUri, IJsonSchemaResource schemaResource)> _schemaResources;
 
     public SchemaResourceRegistry(int capacity)
     {
-        _schemaResources = new List<(Uri baseOrRetrievalUri, JsonSchemaResource schemaResource)>(capacity);
+        _schemaResources = new List<(Uri baseOrRetrievalUri, IJsonSchemaResource schemaResource)>(capacity);
     }
 
-    public JsonSchemaResource? GetSchemaResource(Uri baseUri)
+    public IJsonSchemaResource? GetSchemaResource(Uri baseUri)
     {
         if (EnableConcurrency)
         {
@@ -23,7 +24,7 @@ internal class SchemaResourceRegistry
 
         try
         {
-            foreach ((Uri baseOrRetrievalUri, JsonSchemaResource schemaResource) in _schemaResources)
+            foreach ((Uri baseOrRetrievalUri, IJsonSchemaResource schemaResource) in _schemaResources)
             {
                 if (baseOrRetrievalUri == baseUri)
                 {
@@ -42,14 +43,14 @@ internal class SchemaResourceRegistry
         }
     }
 
-    public void AddSchemaResource(JsonSchemaResource schemaResource)
+    public void AddSchemaResource(IJsonSchemaResource schemaResource)
     {
         Debug.Assert(schemaResource.BaseUri is not null);
 
         AddSchemaResource(schemaResource.BaseUri, schemaResource);
     }
 
-    public void AddSchemaResource(Uri baseOrRetrievalUri, JsonSchemaResource schemaResource)
+    public void AddSchemaResource(Uri baseOrRetrievalUri, IJsonSchemaResource schemaResource)
     {
         if (EnableConcurrency)
         {
@@ -58,7 +59,7 @@ internal class SchemaResourceRegistry
 
         try
         {
-            foreach ((Uri baseOrRetrievalUri, JsonSchemaResource) resourceKv in _schemaResources)
+            foreach ((Uri baseOrRetrievalUri, IJsonSchemaResource) resourceKv in _schemaResources)
             {
                 if (resourceKv.baseOrRetrievalUri == baseOrRetrievalUri)
                 {

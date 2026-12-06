@@ -37,12 +37,12 @@ internal class JsonSchemaJsonConverter<T> : JsonConverter<T>
     {
         if (reader.TokenType == JsonTokenType.True)
         {
-            return typeToConvert == typeof(IJsonSchemaDocument) ? (T)BooleanJsonSchemaDocument.True : (T)(object)BooleanJsonSchema.True;
+            return typeToConvert == typeof(IJsonSchemaDocument) ? (T)(object)BooleanJsonSchemaDocument.True : (T)(object)BooleanJsonSchema.True;
         }
 
         if (reader.TokenType == JsonTokenType.False)
         {
-            return typeToConvert == typeof(IJsonSchemaDocument) ? (T)BooleanJsonSchemaDocument.False : (T)(object)BooleanJsonSchema.False;
+            return typeToConvert == typeof(IJsonSchemaDocument) ? (T)(object)BooleanJsonSchemaDocument.False : (T)(object)BooleanJsonSchema.False;
         }
 
         if (reader.TokenType != JsonTokenType.StartObject)
@@ -623,11 +623,7 @@ internal class JsonSchemaJsonConverter<T> : JsonConverter<T>
     {
         Debug.Assert(value is not null);
 
-        if (value is BooleanJsonSchemaDocument booleanJsonSchemaDocument)
-        {
-            writer.WriteBooleanValue(booleanJsonSchemaDocument.AlwaysValid);
-        }
-        else if (value is BooleanJsonSchema booleanJsonSchema)
+        if (value is BooleanJsonSchema booleanJsonSchema)
         {
             writer.WriteBooleanValue(booleanJsonSchema.AlwaysValid);
         }
@@ -642,7 +638,7 @@ internal class JsonSchemaJsonConverter<T> : JsonConverter<T>
                 writer.WriteString(SchemaKeyword.Keyword, schema.SchemaKeyword.Identifier.ToString());
             }
 
-            if (value is JsonSchemaResource schemaResource)
+            if (value is BodyJsonSchemaResource schemaResource)
             {
                 Debug.Assert(value.GetType() == typeof(EmbeddedJsonSchemaResource) || value.GetType() == typeof(BodyJsonSchemaDocument));
 

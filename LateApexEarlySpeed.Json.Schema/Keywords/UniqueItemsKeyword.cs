@@ -17,7 +17,7 @@ internal class UniqueItemsKeyword : ValidationKeywordBase
         Enabled = enabled;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (!Enabled || instance.ValueKind != JsonValueKind.Array)
         {

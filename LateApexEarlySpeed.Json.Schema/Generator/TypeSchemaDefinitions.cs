@@ -4,19 +4,19 @@ namespace LateApexEarlySpeed.Json.Schema.Generator;
 
 internal class TypeSchemaDefinitions
 {
-    private readonly Dictionary<string, JsonSchemaResource> _schemaResourceDefinitions = new();
+    private readonly Dictionary<string, BodyJsonSchemaResource> _schemaResourceDefinitions = new();
 
-    public JsonSchemaResource? GetSchemaDefinition(Type type)
+    public BodyJsonSchemaResource? GetSchemaDefinition(Type type)
     {
         return _schemaResourceDefinitions.GetValueOrDefault(GetDefName(type));
     }
 
-    public void AddSchemaDefinition(Type type, JsonSchemaResource schemaResource)
+    public void AddSchemaDefinition(Type type, BodyJsonSchemaResource schemaResource)
     {
         _schemaResourceDefinitions.TryAdd(GetDefName(type), schemaResource);
     }
 
-    public Dictionary<string, JsonSchemaResource> GetAll()
+    public Dictionary<string, BodyJsonSchemaResource> GetAll()
     {
         return _schemaResourceDefinitions;
     }

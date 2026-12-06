@@ -18,7 +18,7 @@ internal class BeforeDateTimeExtensionKeyword : ValidationKeywordBase
         _before = before;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.String)
         {

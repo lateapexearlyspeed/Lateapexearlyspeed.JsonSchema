@@ -16,7 +16,7 @@ internal abstract class NumberRangeKeywordBase : ValidationKeywordBase
         _benchmarkChecker = benchmarkChecker;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Number)
         {

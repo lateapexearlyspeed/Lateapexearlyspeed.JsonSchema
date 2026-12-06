@@ -22,7 +22,7 @@ internal class RequiredKeyword : ValidationKeywordBase
         _requiredProperties = requiredProperties.ToArray();
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Object)
         {

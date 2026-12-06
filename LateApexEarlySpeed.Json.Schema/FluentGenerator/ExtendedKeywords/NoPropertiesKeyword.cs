@@ -18,7 +18,7 @@ internal class NoPropertiesKeyword : ValidationKeywordBase
         _propertyBlackList = new HashSet<string>(propertyBlackList, propertyNameIgnoreCase ? StringComparer.OrdinalIgnoreCase : null);
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Object)
         {

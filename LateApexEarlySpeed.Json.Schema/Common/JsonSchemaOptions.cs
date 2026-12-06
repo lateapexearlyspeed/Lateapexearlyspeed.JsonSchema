@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using LateApexEarlySpeed.Json.Schema.Common.interfaces;
 using LateApexEarlySpeed.Json.Schema.JSchema;
+using LateApexEarlySpeed.Json.Schema.JSchema.interfaces;
 
 namespace LateApexEarlySpeed.Json.Schema.Common;
 
@@ -218,7 +219,7 @@ public class ValidationPathStack
         RelativeKeywordLocationStack.Pop();
     }
 
-    internal void PushReferencedSchema(JsonSchemaResource referencedResource, Uri subSchemaRefFullUri)
+    internal void PushReferencedSchema(IJsonSchemaResource referencedResource, Uri subSchemaRefFullUri)
     {
         ReferencedSchemaLocationStack.Push(referencedResource, subSchemaRefFullUri);
     }
@@ -228,7 +229,7 @@ public class ValidationPathStack
         ReferencedSchemaLocationStack.Pop();
     }
 
-    internal void PushSchemaResource(JsonSchemaResource schemaResource)
+    internal void PushSchemaResource(IJsonSchemaResource schemaResource)
     {
         SchemaResourceStack.Push(schemaResource);
     }
@@ -239,11 +240,11 @@ public class ValidationPathStack
     }
 }
 
-internal class SchemaResourceStack : IEnumerable<JsonSchemaResource>
+internal class SchemaResourceStack : IEnumerable<IJsonSchemaResource>
 {
-    private readonly Stack<JsonSchemaResource> _schemaResources = new();
+    private readonly Stack<IJsonSchemaResource> _schemaResources = new();
 
-    public void Push(JsonSchemaResource schemaResource)
+    public void Push(IJsonSchemaResource schemaResource)
     {
         _schemaResources.Push(schemaResource);
     }
@@ -258,17 +259,17 @@ internal class SchemaResourceStack : IEnumerable<JsonSchemaResource>
         return GetEnumerator();
     }
 
-    public IEnumerator<JsonSchemaResource> GetEnumerator()
+    public IEnumerator<IJsonSchemaResource> GetEnumerator()
     {
         return _schemaResources.GetEnumerator();
     }
 }
 
-internal class ReferencedSchemaLocationStack : IEnumerable<(JsonSchemaResource resource, Uri subSchemaRefFullUri)>
+internal class ReferencedSchemaLocationStack : IEnumerable<(IJsonSchemaResource resource, Uri subSchemaRefFullUri)>
 {
-    private readonly Stack<(JsonSchemaResource resource, Uri subSchemaRefFullUri)> _schemaLocationStack = new();
+    private readonly Stack<(IJsonSchemaResource resource, Uri subSchemaRefFullUri)> _schemaLocationStack = new();
 
-    public void Push(JsonSchemaResource referencedResource, Uri subSchemaRefFullUri)
+    public void Push(IJsonSchemaResource referencedResource, Uri subSchemaRefFullUri)
     {
         _schemaLocationStack.Push((referencedResource, subSchemaRefFullUri));
     }
@@ -278,7 +279,7 @@ internal class ReferencedSchemaLocationStack : IEnumerable<(JsonSchemaResource r
         _schemaLocationStack.Pop();
     }
 
-    public (JsonSchemaResource resource, Uri subSchemaRefFullUri) Peek()
+    public (IJsonSchemaResource resource, Uri subSchemaRefFullUri) Peek()
     {
         return _schemaLocationStack.Peek();
     }
@@ -288,7 +289,7 @@ internal class ReferencedSchemaLocationStack : IEnumerable<(JsonSchemaResource r
         return GetEnumerator();
     }
 
-    public IEnumerator<(JsonSchemaResource resource, Uri subSchemaRefFullUri)> GetEnumerator()
+    public IEnumerator<(IJsonSchemaResource resource, Uri subSchemaRefFullUri)> GetEnumerator()
     {
         return _schemaLocationStack.GetEnumerator();
     }

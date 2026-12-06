@@ -25,7 +25,7 @@ internal class AdditionalPropertiesKeyword : ResetUnevaluatedScopeKeywordBase, I
 
     public PatternPropertiesKeyword? PatternPropertiesKeyword { get; set; }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Object)
         {

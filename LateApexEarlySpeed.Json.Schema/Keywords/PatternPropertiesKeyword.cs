@@ -21,7 +21,7 @@ internal class PatternPropertiesKeyword : ResetUnevaluatedScopeKeywordBase, ISch
 
     public IReadOnlyDictionary<string, JsonSchema> PatternSchemas => _patternSchemas;
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Object)
         {

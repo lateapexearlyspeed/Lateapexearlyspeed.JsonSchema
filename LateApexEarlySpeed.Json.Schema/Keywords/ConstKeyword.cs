@@ -19,7 +19,7 @@ internal class ConstKeyword : ValidationKeywordBase
 
     public JsonInstanceElement ConstValue => _constValue;
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         EquivalentResult equivalentResult = _constValue.Equivalent(instance, options.JsonArrayEqualityComparer, options.JsonStringComparison);
 

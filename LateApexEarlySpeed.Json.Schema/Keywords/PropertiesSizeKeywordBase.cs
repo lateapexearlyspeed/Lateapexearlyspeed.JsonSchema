@@ -9,7 +9,7 @@ internal abstract class PropertiesSizeKeywordBase : ValidationKeywordBase, IBenc
 {
     public uint BenchmarkValue { get; init; }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Object)
         {

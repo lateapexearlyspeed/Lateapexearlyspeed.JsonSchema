@@ -20,7 +20,7 @@ internal class JsonElementBasedObjectCustomValidationKeyword : ValidationKeyword
         _errorMessageFunc = errorMessageFunc;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         return _validator(instance.InternalJsonElement)
             ? ValidationResult.ValidResult

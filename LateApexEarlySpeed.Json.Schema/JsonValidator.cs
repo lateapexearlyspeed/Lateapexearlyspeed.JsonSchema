@@ -70,7 +70,7 @@ public class JsonValidator
     {
         ValidatorOptions = InitializeJsonValidatorOptions(options);
 
-        JsonSchemaDocument.UpdateDocWithGlobalResourceRegistry(mainSchemaDoc, GlobalSchemaResourceRegistry, null);
+        JsonSchemaDocument.UpdateBodyDocWithGlobalResourceRegistry(mainSchemaDoc, GlobalSchemaResourceRegistry, null, ValidatorOptions);
         _mainSchemaDoc = mainSchemaDoc;
     }
 

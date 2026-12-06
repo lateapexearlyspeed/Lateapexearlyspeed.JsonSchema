@@ -19,7 +19,7 @@ internal class CustomValidationKeyword<T> : ValidationKeywordBase
         _errorMessageFunc = errorMessageFunc;
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         T? instanceData;
         try

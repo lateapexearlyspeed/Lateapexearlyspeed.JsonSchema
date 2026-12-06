@@ -49,7 +49,7 @@ internal class MultipleOfKeyword : ValidationKeywordBase
         _multipleOfChecker.WriteMultipleOfValue(writer);
     }
 
-    protected internal override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
         if (instance.ValueKind != JsonValueKind.Number)
         {
