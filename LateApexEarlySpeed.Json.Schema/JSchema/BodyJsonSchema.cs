@@ -73,7 +73,7 @@ internal class BodyJsonSchema : JsonSchema, IJsonSchemaResourceNodesCleanable, I
     /// <summary>
     /// Pure body json schema is also able to contain '$defs' keyword,
     /// which is ONLY used to enumerate its inner subschema or sub schema resource (with $id)
-    /// without functionality of 'find by defs-ref' because pure json schema is not a schema resource (no $id)
+    /// without functionality of 'find by defs-ref' because pure json schema is not a schema resource (neither has $id nor is a document root)
     /// </summary>
     private readonly (string name, DefsKeyword keyword)[]? _defsKeywords;
 

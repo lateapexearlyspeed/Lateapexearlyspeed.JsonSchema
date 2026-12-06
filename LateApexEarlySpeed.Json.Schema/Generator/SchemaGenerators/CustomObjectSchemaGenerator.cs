@@ -35,7 +35,7 @@ internal class CustomObjectSchemaGenerator : ISchemaGenerator
             keywords = keywords.Append(requiredKeyword);
         }
 
-        if (options.NullabilityTypeInfo.ReferenceTypeNullabilityPolicy.UseNullabilityAnnotation && typeToConvert.Type.IsGenericType) // Because same runtime generic types may have different nullabilities of their generic arguments, so if enable nullability annotation, we cannot make sure they can reuse same JsonSchemaResource (thus $ref)
+        if (options.NullabilityTypeInfo.ReferenceTypeNullabilityPolicy.UseNullabilityAnnotation && typeToConvert.Type.IsGenericType) // Because same runtime generic types may have different nullabilities of their generic arguments, so if enable nullability annotation, we cannot make sure they can reuse same BodyJsonSchemaResource (thus $ref)
         {
             return new BodyJsonSchema(keywords);
         }

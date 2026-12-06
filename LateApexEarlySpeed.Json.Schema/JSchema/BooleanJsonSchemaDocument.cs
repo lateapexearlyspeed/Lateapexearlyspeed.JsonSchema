@@ -9,6 +9,9 @@ internal sealed class BooleanJsonSchemaDocument : BooleanJsonSchema, IJsonSchema
     public new static BooleanJsonSchemaDocument True { get; } = new(JsonSchemaDocument.DefaultBaseUri, true);
     public new static BooleanJsonSchemaDocument False { get; } = new(JsonSchemaDocument.DefaultBaseUri, false);
 
+    /// <summary>
+    /// <inheritdoc cref="IJsonSchemaResource.BaseUri"/>
+    /// </summary>
     public Uri BaseUri { get; }
 
     public bool RecursiveAnchorEnabled => false;

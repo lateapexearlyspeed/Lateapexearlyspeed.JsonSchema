@@ -623,11 +623,7 @@ internal class JsonSchemaJsonConverter<T> : JsonConverter<T>
     {
         Debug.Assert(value is not null);
 
-        if (value is BooleanJsonSchemaDocument booleanJsonSchemaDocument)
-        {
-            writer.WriteBooleanValue(booleanJsonSchemaDocument.AlwaysValid);
-        }
-        else if (value is BooleanJsonSchema booleanJsonSchema)
+        if (value is BooleanJsonSchema booleanJsonSchema)
         {
             writer.WriteBooleanValue(booleanJsonSchema.AlwaysValid);
         }

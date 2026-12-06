@@ -5,6 +5,9 @@ namespace LateApexEarlySpeed.Json.Schema.JSchema.interfaces;
 
 internal interface IJsonSchemaResource : IJsonSchema
 {
+    /// <summary>
+    /// Base uri of current schema resource, must be absolute uri
+    /// </summary>
     Uri? BaseUri { get; }
     bool RecursiveAnchorEnabled { get; }
 }
@@ -52,7 +55,7 @@ internal static class JsonSchemaResourceExtensions
 
         foreach (ISchemaContainerElement childElement in schemaContainer.EnumerateElements())
         {
-            // Based on json schema test suite, we should not find subschema from another sub schema resource (with $id), so skip schema resource type.
+            // Based on json schema test suite, we should not find subschema from another sub schema resource (with $id), so skip schema resource type 'EmbeddedJsonSchemaResource'.
             if (childElement is EmbeddedJsonSchemaResource)
             {
                 continue;
