@@ -20,10 +20,39 @@ internal class TypeKeyword : ValidationKeywordBase
         { InstanceType.String, JsonValueKind.String }
     };
 
+    private readonly byte _instanceTypesBitMap;
+    private readonly bool _allowIntegerType;
+
     public InstanceType[] InstanceTypes { get; }
 
     public TypeKeyword(params InstanceType[] instanceTypes)
     {
+        foreach (InstanceType instanceType in instanceTypes)
+        {
+            switch (instanceType)
+            {
+                case InstanceType.Object:
+                    _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.Object;
+                    break;
+                case InstanceType.Array:
+                    _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.Array;
+                    break;    
+                case InstanceType.String:
+                    _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.String;
+                    break;
+                case InstanceType.Number:
+                    _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.Number;
+                    break;
+                case InstanceType.Boolean:
+                    _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.True;
+                    _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.False;
+                    break;
+                case InstanceType.Null:
+                    _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.Null;
+                    break;
+            }
+        }
+
         InstanceTypes = instanceTypes;
     }
 
@@ -33,7 +62,7 @@ internal class TypeKeyword : ValidationKeywordBase
 
         foreach (InstanceType instanceType in InstanceTypes)
         {
-            if (IsValidAgainstType(instance, instanceType))
+            if (IsValidAgainstType(instance.InternalJsonElement, instanceType))
             {
                 return ValidationResult.ValidResult;
             }
@@ -47,7 +76,7 @@ internal class TypeKeyword : ValidationKeywordBase
         return $"Expected type(s): '{string.Join('|', InstanceTypes.Select(EnumHelper<InstanceType>.GetCachedStringName))}' but actual is '{EnumHelper<JsonValueKind>.GetCachedStringName(actualKind)}'";
     }
 
-    private bool IsValidAgainstType(JsonInstanceElement instance, InstanceType expectedInstanceType)
+    public static bool IsValidAgainstType(JsonElement instance, InstanceType expectedInstanceType)
     {
         switch (expectedInstanceType)
         {
@@ -62,7 +91,7 @@ internal class TypeKeyword : ValidationKeywordBase
         }
     }
 
-    private static bool IsValidJsonKind(JsonInstanceElement instance, InstanceType expectedInstanceType)
+    private static bool IsValidJsonKind(JsonElement instance, InstanceType expectedInstanceType)
     {
         return instance.ValueKind == InstanceTypeJsonKindMap[expectedInstanceType];
     }
