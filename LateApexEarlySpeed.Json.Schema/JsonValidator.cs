@@ -20,6 +20,9 @@ public class JsonValidator
     internal JsonValidatorOptions ValidatorOptions { get; }
     internal SchemaResourceRegistry GlobalSchemaResourceRegistry { get; } = new(1);
 
+    /// <summary>Specifies that a validation operation should not time out.</summary>
+    public static readonly TimeSpan InfiniteValidationTimeout = Timeout.InfiniteTimeSpan;
+
     /// <summary>
     /// Initializes a new instance of <see cref="JsonValidator"/> class for specified <paramref name="jsonSchema"/> and with specified <paramref name="options"/>
     /// </summary>
