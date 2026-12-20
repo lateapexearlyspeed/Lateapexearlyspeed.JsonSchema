@@ -2,7 +2,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using LateApexEarlySpeed.Json.Schema.Common.interfaces;
-using LateApexEarlySpeed.Json.Schema.JSchema;
 using LateApexEarlySpeed.Json.Schema.JSchema.interfaces;
 
 namespace LateApexEarlySpeed.Json.Schema.Common;
@@ -28,6 +27,31 @@ public class JsonSchemaOptions
     /// </summary>
     /// <returns>A time-out interval, or <see cref="System.Text.RegularExpressions.Regex.InfiniteMatchTimeout"/> to indicate that the pattern matching method should not time out. The default is <see cref="RegexFactory.DefaultMatchTimeout"/>.</returns>
     public TimeSpan RegexMatchTimeout { get; set; } = RegexFactory.DefaultMatchTimeout;
+
+    private readonly int _validationStartTickCount;
+
+    private int _validationTimeoutMilliseconds = Timeout.Infinite;
+
+    /// <summary>
+    /// Gets or sets a value that specifies how long a validation method should run before it times out.
+    /// </summary>
+    /// <returns>A time-out interval, or <see cref="Schema.JsonValidator.InfiniteValidationTimeout"/> to indicate that the validation method should not time out. The default is <see cref="Schema.JsonValidator.InfiniteValidationTimeout"/>.</returns>
+    public TimeSpan ValidationTimeout
+    {
+        get => _validationTimeoutMilliseconds == Timeout.Infinite ? JsonValidator.InfiniteValidationTimeout : TimeSpan.FromMilliseconds(_validationTimeoutMilliseconds);
+
+        set
+        {
+            if (value == JsonValidator.InfiniteValidationTimeout)
+            {
+                _validationTimeoutMilliseconds = Timeout.Infinite;
+            }
+            else
+            {
+                _validationTimeoutMilliseconds = (int)value.TotalMilliseconds;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets or sets a value that specifies the format of validation output
@@ -72,6 +96,13 @@ public class JsonSchemaOptions
         {
             ValidateFormat = options.ValidateFormat;
             RegexMatchTimeout = options.RegexMatchTimeout;
+            _validationTimeoutMilliseconds = options._validationTimeoutMilliseconds;
+
+            if (_validationTimeoutMilliseconds != Timeout.Infinite)
+            {
+                _validationStartTickCount = Environment.TickCount;
+            }
+
             OutputFormat = options.OutputFormat;
             GenerateErrorMessages = options.GenerateErrorMessages;
             JsonArrayEqualityComparer = options.JsonArrayEqualityComparer;
@@ -137,6 +168,15 @@ public class JsonSchemaOptions
     internal void SetIfSubSchemaStatus(IValidationNode validationNode, LinkedListBasedImmutableJsonPointer instanceLocation, bool status)
     {
         (ColdOptions ??= new ColdSchemaOptions()).SetIfSubSchemaStatus(validationNode, instanceLocation, status);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void ThrowIfValidationTimeout()
+    {
+        if (_validationTimeoutMilliseconds != Timeout.Infinite && unchecked(Environment.TickCount - _validationStartTickCount) > _validationTimeoutMilliseconds)
+        {
+            throw new ValidationTimeoutException($"Validation timed out: {_validationTimeoutMilliseconds.ToString()} milliseconds", ValidationTimeout);
+        }
     }
 
     internal class ColdSchemaOptions

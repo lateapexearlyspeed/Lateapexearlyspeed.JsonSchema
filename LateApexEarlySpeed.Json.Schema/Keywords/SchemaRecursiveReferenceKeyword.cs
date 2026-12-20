@@ -27,6 +27,8 @@ internal class SchemaRecursiveReferenceKeyword : ValidationKeywordBase, IReferen
 
     protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
+        options.ThrowIfValidationTimeout();
+
         IJsonSchemaResource referencedSchemaResource = GetReferencedSchemaResource(options);
 
         if (!options.SchemaRecursionRecorder.TryPushRecord(referencedSchemaResource, instance.Location))

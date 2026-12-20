@@ -113,6 +113,8 @@ internal class SchemaReferenceKeyword : ValidationKeywordBase, IReferenceKeyword
     {
         Debug.Assert(FullUriRef is not null);
 
+        options.ThrowIfValidationTimeout();
+
         if (!TryGetReferencedSchema(options, out IJsonSchema? referencedSchema, out IJsonSchemaResource? referencedSchemaResource))
         {
             throw new InvalidOperationException($"Cannot find schema for {Keyword}: {FullUriRef}");

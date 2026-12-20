@@ -38,6 +38,8 @@ internal class SchemaDynamicReferenceKeyword : ValidationKeywordBase, IReference
 
     protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
     {
+        options.ThrowIfValidationTimeout();
+
         (IJsonSchema subSchema, Uri subSchemaFullUriRef)? referencedSchemaInfo = GetReferencedSchema(options);
         if (!referencedSchemaInfo.HasValue)
         {
