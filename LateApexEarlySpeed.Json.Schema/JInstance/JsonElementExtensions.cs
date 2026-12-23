@@ -9,7 +9,17 @@ internal static class JsonElementExtensions
     /// </summary>
     public static bool IsIntegerTypeForJsonSchema(this JsonElement instance)
     {
-        if (!IsIntegerOrZeroDecimalNumber(instance))
+        if (instance.ValueKind != JsonValueKind.Number)
+        {
+            return false;
+        }
+
+        if (instance.TryGetInt64(out _))
+        {
+            return true;
+        }
+
+        if (!CheckIsIntegerOrZeroDecimalNumberByRawText(instance))
         {
             return false;
         }
@@ -28,6 +38,16 @@ internal static class JsonElementExtensions
             return false;
         }
 
+        if (instance.TryGetInt64(out _))
+        {
+            return true;
+        }
+
+        return CheckIsIntegerOrZeroDecimalNumberByRawText(instance);
+    }
+
+    private static bool CheckIsIntegerOrZeroDecimalNumberByRawText(JsonElement instance)
+    {
         string rawText = instance.GetRawText();
         int dotIdx = rawText.IndexOf('.');
         if (dotIdx != -1)

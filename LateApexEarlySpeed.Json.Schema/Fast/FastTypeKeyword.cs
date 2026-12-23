@@ -5,24 +5,16 @@ namespace LateApexEarlySpeed.Json.Schema.Fast;
 
 internal class FastTypeKeyword : IFastKeyword
 {
-    private readonly InstanceType[] _instanceTypes;
+    private readonly AllowedInstanceTypes _allowedInstanceTypes;
 
     public FastTypeKeyword(InstanceType[] instanceTypes)
     {
-        _instanceTypes = instanceTypes;
+        _allowedInstanceTypes = new AllowedInstanceTypes(instanceTypes);
     }
 
     public bool Validate(JsonElement instance)
     {
-        foreach (InstanceType instanceType in _instanceTypes)
-        {
-            if (TypeKeyword.IsValidAgainstType(instance, instanceType))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return _allowedInstanceTypes.IsValidType(instance);
     }
 }
 

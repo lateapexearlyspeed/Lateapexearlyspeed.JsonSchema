@@ -11,21 +11,36 @@ namespace LateApexEarlySpeed.Json.Schema.Keywords;
 [JsonConverter(typeof(TypeKeywordJsonConverter))]
 internal class TypeKeyword : ValidationKeywordBase
 {
-    private static readonly Dictionary<InstanceType, JsonValueKind> InstanceTypeJsonKindMap = new()
-    {
-        { InstanceType.Object, JsonValueKind.Object },
-        { InstanceType.Array, JsonValueKind.Array },
-        { InstanceType.Null, JsonValueKind.Null },
-        { InstanceType.Number, JsonValueKind.Number },
-        { InstanceType.String, JsonValueKind.String }
-    };
-
-    private readonly byte _instanceTypesBitMap;
-    private readonly bool _allowIntegerType;
+    private readonly AllowedInstanceTypes _allowedInstanceTypes;
 
     public InstanceType[] InstanceTypes { get; }
 
     public TypeKeyword(params InstanceType[] instanceTypes)
+    {
+        _allowedInstanceTypes = new AllowedInstanceTypes(instanceTypes);
+
+        InstanceTypes = instanceTypes;
+    }
+
+    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    {
+        return _allowedInstanceTypes.IsValidType(instance.InternalJsonElement) 
+            ? ValidationResult.ValidResult 
+            : ValidationResult.SingleErrorFailedResult(new ValidationError(ResultCode.InvalidTokenKind, options.GenerateErrorMessages ? GetErrorMessage(instance.ValueKind) : string.Empty, options.ValidationPathStack, Name, instance.Location));
+    }
+
+    private string GetErrorMessage(JsonValueKind actualKind)
+    {
+        return $"Expected type(s): '{string.Join('|', InstanceTypes.Select(EnumHelper<InstanceType>.GetCachedStringName))}' but actual is '{EnumHelper<JsonValueKind>.GetCachedStringName(actualKind)}'";
+    }
+}
+
+internal readonly struct AllowedInstanceTypes
+{
+    private readonly byte _instanceTypesBitMap;
+    private readonly bool _allowIntegerType;
+
+    public AllowedInstanceTypes(InstanceType[] instanceTypes)
     {
         foreach (InstanceType instanceType in instanceTypes)
         {
@@ -40,60 +55,32 @@ internal class TypeKeyword : ValidationKeywordBase
                 case InstanceType.String:
                     _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.String;
                     break;
-                case InstanceType.Number:
-                    _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.Number;
-                    break;
                 case InstanceType.Boolean:
                     _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.True;
                     _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.False;
                     break;
-                case InstanceType.Null:
+                case InstanceType.Number:
+                    _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.Number;
+                    break;
+                case InstanceType.Integer:
+                    _allowIntegerType = true;
+                    break;
+                default:
+                    Debug.Assert(instanceType == InstanceType.Null);
                     _instanceTypesBitMap |= 0x1 << (int)JsonValueKind.Null;
                     break;
             }
         }
-
-        InstanceTypes = instanceTypes;
     }
 
-    protected override ValidationResult ValidateCore(JsonInstanceElement instance, JsonSchemaOptions options)
+    public bool IsValidType(JsonElement instance)
     {
-        Debug.Assert(InstanceTypes.Length != 0);
-
-        foreach (InstanceType instanceType in InstanceTypes)
+        if ((_instanceTypesBitMap & (0x1 << (int)instance.ValueKind)) != 0)
         {
-            if (IsValidAgainstType(instance.InternalJsonElement, instanceType))
-            {
-                return ValidationResult.ValidResult;
-            }
+            return true;
         }
 
-        return ValidationResult.SingleErrorFailedResult(new ValidationError(ResultCode.InvalidTokenKind, options.GenerateErrorMessages ? GetErrorMessage(instance.ValueKind) : string.Empty, options.ValidationPathStack, Name, instance.Location));
-    }
-
-    private string GetErrorMessage(JsonValueKind actualKind)
-    {
-        return $"Expected type(s): '{string.Join('|', InstanceTypes.Select(EnumHelper<InstanceType>.GetCachedStringName))}' but actual is '{EnumHelper<JsonValueKind>.GetCachedStringName(actualKind)}'";
-    }
-
-    public static bool IsValidAgainstType(JsonElement instance, InstanceType expectedInstanceType)
-    {
-        switch (expectedInstanceType)
-        {
-            case InstanceType.Integer:
-                return instance.IsIntegerTypeForJsonSchema();
-
-            case InstanceType.Boolean:
-                return instance.ValueKind == JsonValueKind.True || instance.ValueKind == JsonValueKind.False;
-
-            default:
-                return IsValidJsonKind(instance, expectedInstanceType);
-        }
-    }
-
-    private static bool IsValidJsonKind(JsonElement instance, InstanceType expectedInstanceType)
-    {
-        return instance.ValueKind == InstanceTypeJsonKindMap[expectedInstanceType];
+        return _allowIntegerType && instance.IsIntegerTypeForJsonSchema();
     }
 }
 
