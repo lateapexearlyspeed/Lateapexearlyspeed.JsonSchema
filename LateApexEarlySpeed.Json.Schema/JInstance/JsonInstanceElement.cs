@@ -362,22 +362,9 @@ public readonly struct JsonInstanceElement : IEquatable<JsonInstanceElement>
             return true;
         }
 
-        if (TryGetDecimal(out decimal decimalValue))
+        if (TryGetDecimal(out decimal decimalValue) && decimalValue >= ulong.MinValue && decimalValue <= ulong.MaxValue)
         {
-            if (decimalValue >= ulong.MinValue && decimalValue <= ulong.MaxValue)
-            {
-                value = (ulong)decimalValue;
-                return true;
-            }
-
-            value = default;
-            return false;
-        }
-
-        double doubleValue = GetDouble();
-        if (doubleValue >= ulong.MinValue && doubleValue <= ulong.MaxValue)
-        {
-            value = (ulong)doubleValue;
+            value = (ulong)decimalValue;
             return true;
         }
 
@@ -402,22 +389,9 @@ public readonly struct JsonInstanceElement : IEquatable<JsonInstanceElement>
             return true;
         }
 
-        if (TryGetDecimal(out decimal decimalValue))
+        if (TryGetDecimal(out decimal decimalValue) && decimalValue >= long.MinValue && decimalValue <= long.MaxValue)
         {
-            if (decimalValue >= long.MinValue && decimalValue <= long.MaxValue)
-            {
-                value = (long)decimalValue;
-                return true;
-            }
-
-            value = default;
-            return false;
-        }
-
-        double doubleValue = GetDouble();
-        if (doubleValue >= long.MinValue && doubleValue <= long.MaxValue)
-        {
-            value = (long)doubleValue;
+            value = (long)decimalValue;
             return true;
         }
 

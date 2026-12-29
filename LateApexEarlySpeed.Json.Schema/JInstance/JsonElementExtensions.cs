@@ -1,4 +1,6 @@
-﻿using System.Text.Json;
+﻿using System.Buffers.Text;
+using System.Runtime.InteropServices;
+using System.Text.Json;
 
 namespace LateApexEarlySpeed.Json.Schema.JInstance;
 
@@ -19,13 +21,12 @@ internal static class JsonElementExtensions
             return true;
         }
 
-        if (!CheckIsIntegerOrZeroDecimalNumberByRawText(instance))
+        if (!IsIntegerOrZeroDecimalNumber(JsonMarshal.GetRawUtf8Value(instance)))
         {
             return false;
         }
 
-        double value = instance.GetDouble();
-        return value <= ulong.MaxValue && value >= long.MinValue;
+        return instance.TryGetDecimal(out decimal value) && value >= long.MinValue && value <= ulong.MaxValue;
     }
 
     /// <summary>
@@ -43,25 +44,76 @@ internal static class JsonElementExtensions
             return true;
         }
 
-        return CheckIsIntegerOrZeroDecimalNumberByRawText(instance);
+        return IsIntegerOrZeroDecimalNumber(JsonMarshal.GetRawUtf8Value(instance));
     }
 
-    private static bool CheckIsIntegerOrZeroDecimalNumberByRawText(JsonElement instance)
+    internal static bool IsIntegerOrZeroDecimalNumber(ReadOnlySpan<byte> rawBytes)
     {
-        string rawText = instance.GetRawText();
-        int dotIdx = rawText.IndexOf('.');
-        if (dotIdx != -1)
+        if (rawBytes.IsEmpty)
         {
-            ReadOnlySpan<char> fraction = rawText.AsSpan(dotIdx + 1);
-            foreach (char c in fraction)
+            return false;
+        }
+
+        if (rawBytes[0] == (byte)'-')
+        {
+            rawBytes = rawBytes.Slice(1);
+        }
+
+        int expIdx = rawBytes.IndexOfAny((byte)'e', (byte)'E');
+        ReadOnlySpan<byte> significand = expIdx == -1 ? rawBytes : rawBytes.Slice(0, expIdx);
+        ReadOnlySpan<byte> expSpan = expIdx == -1 ? ReadOnlySpan<byte>.Empty : rawBytes.Slice(expIdx + 1);
+
+        int dotIdx = significand.IndexOf((byte)'.');
+        ReadOnlySpan<byte> intSpan = dotIdx == -1 ? significand : significand.Slice(0, dotIdx);
+        ReadOnlySpan<byte> fracSpan = dotIdx == -1 ? ReadOnlySpan<byte>.Empty : significand.Slice(dotIdx + 1);
+
+        int lastNonZeroFracIdx = -1;
+        for (int i = fracSpan.Length - 1; i >= 0; i--)
+        {
+            if (fracSpan[i] != (byte)'0')
             {
-                if (c != '0')
-                {
-                    return false;
-                }
+                lastNonZeroFracIdx = i;
+                break;
             }
         }
 
-        return true;
+        if (expSpan.IsEmpty)
+        {
+            return lastNonZeroFracIdx == -1;
+        }
+
+        int requiredExp;
+        if (lastNonZeroFracIdx != -1)
+        {
+            requiredExp = lastNonZeroFracIdx + 1;
+        }
+        else
+        {
+            int lastNonZeroIntIdx = -1;
+            for (int i = intSpan.Length - 1; i >= 0; i--)
+            {
+                if (intSpan[i] != (byte)'0')
+                {
+                    lastNonZeroIntIdx = i;
+                    break;
+                }
+            }
+
+            if (lastNonZeroIntIdx == -1)
+            {
+                return true;
+            }
+
+            int trailingZerosInInt = intSpan.Length - 1 - lastNonZeroIntIdx;
+            requiredExp = -trailingZerosInInt;
+        }
+
+        if (Utf8Parser.TryParse(expSpan, out int exp, out _))
+        {
+            return exp >= requiredExp;
+        }
+
+        // Valid RFC 8259 exponent overflowed int32: positive overflow satisfies any requiredExp, negative underflow fails.
+        return expSpan[0] != (byte)'-';
     }
 }
