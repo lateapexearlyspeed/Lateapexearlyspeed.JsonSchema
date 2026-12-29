@@ -346,20 +346,6 @@ public readonly struct JsonInstanceElement : IEquatable<JsonInstanceElement>
     }
 
     /// <summary>
-    /// Check if can convert to long or ulong range (consider zero decimal)
-    /// </summary>
-    public bool IsIntegerTypeForJsonSchema()
-    {
-        if (!IsIntegerOrZeroDecimalNumber())
-        {
-            return false;
-        }
-
-        double value = GetDouble();
-        return value <= ulong.MaxValue && value >= long.MinValue;
-    }
-
-    /// <summary>
     /// Check if can convert to ulong range (consider zero decimal)
     /// </summary>
     public bool TryGetUInt64ForJsonSchema(out ulong value)
@@ -442,29 +428,7 @@ public readonly struct JsonInstanceElement : IEquatable<JsonInstanceElement>
     /// <summary>
     /// Check if value is integer (consider zero decimal), without checking actual numeric range.
     /// </summary>
-    private bool IsIntegerOrZeroDecimalNumber()
-    {
-        if (ValueKind != JsonValueKind.Number)
-        {
-            return false;
-        }
-
-        string rawText = GetRawText();
-        int dotIdx = rawText.IndexOf('.');
-        if (dotIdx != -1)
-        {
-            ReadOnlySpan<char> fraction = rawText.AsSpan(dotIdx + 1);
-            foreach (char c in fraction)
-            {
-                if (c != '0')
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
+    private bool IsIntegerOrZeroDecimalNumber() => InternalJsonElement.IsIntegerOrZeroDecimalNumber();
 
     public EquivalentResult Equivalent(JsonInstanceElement other, JsonCollectionEqualityComparer jsonCollectionEqualityComparer, StringComparison stringComparison)
     {
