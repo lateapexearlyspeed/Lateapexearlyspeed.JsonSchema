@@ -1,0 +1,54 @@
+# Temporary diagnostic workflow: investigate 403 from json-schema.org on GitHub-hosted runners.
+# Delete this file and the diag/json-schema-403 branch after the investigation.
+
+name: diag-json-schema-403
+
+on:
+  push:
+    branches: [ "diag/json-schema-403" ]
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - name: Runner public egress IP
+      run: |
+        echo "ipify:   $(curl -sS --max-time 10 https://api.ipify.org || echo n/a)"
+        echo "ifconfig: $(curl -sS --max-time 10 https://ifconfig.me || echo n/a)"
+
+    - name: Cloudflare trace for json-schema.org
+      run: curl -sS --max-time 20 https://json-schema.org/cdn-cgi/trace || true
+
+    - name: Probe json-schema.org metaschemas
+      run: |
+        urls=(
+          "https://json-schema.org/draft/2020-12/schema"
+          "https://json-schema.org/draft/2020-12/meta/core"
+          "https://json-schema.org/draft/2019-09/schema"
+          "https://json-schema.org/"
+        )
+        for url in "${urls[@]}"; do
+          for ua in "default" "none" "dotnet"; do
+            echo "=================================================================="
+            echo "URL: $url   UA: $ua"
+            echo "=================================================================="
+            case "$ua" in
+              default) ua_args=() ;;
+              none)    ua_args=(-A "") ;;
+              # HttpClient sends no User-Agent by default; this mimics an explicit .NET-like UA for comparison
+              dotnet)  ua_args=(-A "Microsoft.NET/8.0 HttpClient") ;;
+            esac
+            curl -sS --max-time 20 "${ua_args[@]}" -D headers.txt -o body.txt \
+              -w "status=%{http_code} remote_ip=%{remote_ip} http_version=%{http_version}\n" "$url" || true
+            echo "--- response headers ---"
+            cat headers.txt || true
+            echo "--- body (first 40 lines) ---"
+            head -n 40 body.txt || true
+            echo
+          done
+        done
